@@ -12,13 +12,15 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
+import android.text.SpannableString;
+import android.text.Spanned;
 import android.text.TextUtils;
+import android.text.style.ForegroundColorSpan;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.LinearLayout;
-import android.widget.TextView;
 import android.widget.Toast;
 
 import java.util.ArrayList;
@@ -44,8 +46,12 @@ public class MainActivity extends Activity {
 
         urlText = findViewById(R.id.urlText);
         browserButtons = findViewById(R.id.browserButtons);
-        TextView versionText = findViewById(R.id.versionText);
-        versionText.setText(getString(R.string.version, BuildConfig.VERSION_NAME));
+        String version = getString(R.string.version, BuildConfig.VERSION_NAME);
+        SpannableString title = new SpannableString(
+                getString(R.string.title_with_version, getString(R.string.app_name), version));
+        title.setSpan(new ForegroundColorSpan(Color.LTGRAY),
+                title.length() - version.length(), title.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        setTitle(title);
 
         handleIntent(getIntent());
         if (savedInstanceState == null) {
