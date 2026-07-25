@@ -49,7 +49,7 @@ public class MainActivity extends Activity {
         String version = getString(R.string.version, BuildConfig.VERSION_NAME);
         SpannableString title = new SpannableString(
                 getString(R.string.title_with_version, getString(R.string.app_name), version));
-        title.setSpan(new ForegroundColorSpan(Color.LTGRAY),
+        title.setSpan(new ForegroundColorSpan(Color.GRAY),
                 title.length() - version.length(), title.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         setTitle(title);
 
