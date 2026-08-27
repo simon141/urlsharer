@@ -13,7 +13,7 @@
         android:layout_marginHorizontal="20dp"
         android:gravity="top|start"
         android:hint="@string/hint_url"
-        android:inputType="textUri|textMultiLine"
+        android:inputType="textUri"
         android:textSize="18sp"
         android:importantForAutofill="no"
         android:scrollbars="vertical" />

@@ -12,6 +12,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
+import android.text.InputFilter;
 import android.text.SpannableString;
 import android.text.Spanned;
 import android.text.TextUtils;
@@ -36,6 +37,19 @@ import java.util.Set;
 public class MainActivity extends Activity {
 
     private static final int REQUEST_BROWSER_ROLE = 1;
+
+    /** Strips newlines from any edit (typing, paste, shared text) since URLs never contain them. */
+    private static final InputFilter NO_NEWLINES = (source, start, end, dest, dstart, dend) -> {
+        StringBuilder filtered = new StringBuilder(end - start);
+        for (int i = start; i < end; i++) {
+            char c = source.charAt(i);
+            if (c != '\n' && c != '\r') {
+                filtered.append(c);
+            }
+        }
+        return filtered.length() == end - start ? null : filtered.toString();
+    };
+
     private EditText urlText;
     private LinearLayout browserButtons;
 
@@ -45,6 +59,10 @@ public class MainActivity extends Activity {
         setContentView(R.layout.activity_main);
 
         urlText = findViewById(R.id.urlText);
+        // Soft-wrap long URLs in the large editor without allowing multiline input.
+        urlText.setHorizontallyScrolling(false);
+        urlText.setMaxLines(Integer.MAX_VALUE);
+        urlText.setFilters(new InputFilter[]{NO_NEWLINES});
         browserButtons = findViewById(R.id.browserButtons);
         String version = getString(R.string.version, BuildConfig.VERSION_NAME);
         SpannableString title = new SpannableString(
