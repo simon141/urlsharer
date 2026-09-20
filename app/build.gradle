@@ -57,4 +57,28 @@ android {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
+
+    testOptions {
+        unitTests.includeAndroidResources = true
+    }
+}
+
+dependencies {
+    // Test-only. Robolectric renders the UI on the JVM; none of this reaches the APK.
+    testImplementation "junit:junit:4.13.2"
+    testImplementation "org.robolectric:robolectric:4.17"
+}
+
+def screenshotDir = new File(rootDir, "screenshots")
+
+tasks.register("screenshots") {
+    group = "verification"
+    description = "Renders the UI to PNGs in screenshots/ — no device or emulator needed."
+    dependsOn "testReleaseUnitTest"
+}
+
+tasks.withType(Test).configureEach {
+    systemProperty "app.screenshot.dir", screenshotDir.absolutePath
+    // Build caching would otherwise skip the run and leave stale PNGs behind.
+    outputs.upToDateWhen { false }
 }
