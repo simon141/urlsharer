@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.role.RoleManager;
 import android.content.ActivityNotFoundException;
+import android.content.ComponentName;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
@@ -64,6 +65,7 @@ public class MainActivity extends Activity {
         urlText.setMaxLines(Integer.MAX_VALUE);
         urlText.setFilters(new InputFilter[]{NO_NEWLINES});
         browserButtons = findViewById(R.id.browserButtons);
+        findViewById(R.id.shareButton).setOnClickListener(v -> shareUrl());
         String version = getString(R.string.version, BuildConfig.VERSION_NAME);
         SpannableString title = new SpannableString(
                 getString(R.string.title_with_version, getString(R.string.app_name), version));
@@ -253,5 +255,18 @@ public class MainActivity extends Activity {
             Toast.makeText(this, R.string.error_no_app, Toast.LENGTH_LONG).show();
             populateBrowserButtons();
         }
+    }
+
+    private void shareUrl() {
+        Uri uri = getEditedUri();
+        if (uri == null) {
+            return;
+        }
+
+        Intent send = new Intent(Intent.ACTION_SEND).setType("text/plain")
+                .putExtra(Intent.EXTRA_TEXT, uri.toString());
+        startActivity(Intent.createChooser(send, getString(R.string.share_with))
+                .putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS,
+                        new ComponentName[]{new ComponentName(this, MainActivity.class)}));
     }
 }
