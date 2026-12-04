@@ -117,6 +117,20 @@ public class UiScreenshotTest {
                 "03-empty-launcher.png");
     }
 
+    @Test
+    @Config(qualifiers = "w360dp-h800dp-xxhdpi")
+    public void rendersNarrowScreen() throws Exception {
+        Activity activity = launch(new Intent(Intent.ACTION_SEND).setType("text/plain")
+                .putExtra(Intent.EXTRA_TEXT, URL));
+        AlertDialog dialog = (AlertDialog) ShadowDialog.getLatestDialog();
+        if (dialog != null) {
+            dialog.dismiss();
+            shadowOf(Looper.getMainLooper()).idle();
+        }
+        write(render(activity.getWindow(), screenWidth(activity), screenHeight(activity)),
+                "04-narrow-screen.png");
+    }
+
     private Activity launch(Intent intent) {
         ActivityController<MainActivity> controller =
                 Robolectric.buildActivity(MainActivity.class, intent).setup();

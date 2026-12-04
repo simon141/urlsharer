@@ -20,6 +20,7 @@ import android.text.TextUtils;
 import android.text.style.ForegroundColorSpan;
 import android.view.Gravity;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.LinearLayout;
@@ -52,6 +53,7 @@ public class MainActivity extends Activity {
     };
 
     private EditText urlText;
+    private View browserScroll;
     private LinearLayout browserButtons;
 
     @Override
@@ -64,6 +66,12 @@ public class MainActivity extends Activity {
         urlText.setHorizontallyScrolling(false);
         urlText.setMaxLines(Integer.MAX_VALUE);
         urlText.setFilters(new InputFilter[]{NO_NEWLINES});
+        browserScroll = findViewById(R.id.browserScroll);
+        browserScroll.addOnLayoutChangeListener((v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
+            if (right - left != oldRight - oldLeft) {
+                v.post(this::fitBrowserButtons);
+            }
+        });
         browserButtons = findViewById(R.id.browserButtons);
         findViewById(R.id.shareButton).setOnClickListener(v -> shareUrl());
         String version = getString(R.string.version, BuildConfig.VERSION_NAME);
@@ -189,8 +197,6 @@ public class MainActivity extends Activity {
         browserButtons.removeAllViews();
 
         Set<String> seen = new LinkedHashSet<>();
-        int size = dp(64);
-        int padding = dp(8);
         for (ResolveInfo info : matches) {
             String pkg = info.activityInfo.packageName;
             if (getPackageName().equals(pkg)
@@ -203,7 +209,7 @@ public class MainActivity extends Activity {
                 View divider = new View(this);
                 divider.setBackgroundColor(Color.GRAY);
                 LinearLayout.LayoutParams dividerParams =
-                        new LinearLayout.LayoutParams(dp(1), dp(48));
+                        new LinearLayout.LayoutParams(dp(1), 0);
                 dividerParams.gravity = Gravity.CENTER_VERTICAL;
                 dividerParams.setMarginStart(dp(4));
                 dividerParams.setMarginEnd(dp(4));
@@ -214,10 +220,30 @@ public class MainActivity extends Activity {
             button.setBackgroundColor(Color.TRANSPARENT);
             button.setImageDrawable(info.loadIcon(pm));
             button.setScaleType(ImageButton.ScaleType.CENTER_INSIDE);
-            button.setPadding(padding, padding, padding, padding);
             button.setContentDescription(getString(R.string.open_in, info.loadLabel(pm)));
             button.setOnClickListener(v -> openInBrowser(pkg));
-            browserButtons.addView(button, new LinearLayout.LayoutParams(size, size));
+            browserButtons.addView(button, new LinearLayout.LayoutParams(0, 0));
+        }
+        fitBrowserButtons();
+    }
+
+    /** Shrinks the icons (down to 48dp) so every browser fits beside the share button. */
+    private void fitBrowserButtons() {
+        int count = (browserButtons.getChildCount() + 1) / 2;
+        int width = browserScroll.getWidth();
+        int size = count == 0 || width == 0 ? dp(64)
+                : Math.max(dp(48), Math.min(dp(64), (width - (count - 1) * dp(9)) / count));
+        for (int i = 0; i < browserButtons.getChildCount(); i++) {
+            View child = browserButtons.getChildAt(i);
+            ViewGroup.LayoutParams params = child.getLayoutParams();
+            if (child instanceof ImageButton) {
+                params.width = size;
+                params.height = size;
+                child.setPadding(size / 8, size / 8, size / 8, size / 8);
+            } else {
+                params.height = size * 3 / 4;
+            }
+            child.setLayoutParams(params);
         }
     }
 
